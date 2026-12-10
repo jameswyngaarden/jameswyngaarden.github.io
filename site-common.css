@@ -135,6 +135,7 @@ header {
 
 .header-center {
     flex-grow: 0;
+    text-align: right;
 }
 
 h1 {
@@ -345,168 +346,79 @@ h1 {
     margin: 24px auto 0;
 }
 
-/* ── Animated Name (SVG-based) ── */
-.name-animated {
-    display: flex;
-    align-items: baseline;
+/* ── Site name: quiet wordmark with a wave underline ── */
+.site-name {
+    display: inline-block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.site-name-text {
+    display: block;
     font-family: var(--font-display);
-    font-size: 1.9rem;
+    font-size: 1.35rem;
     font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
     color: var(--color-navy);
-    letter-spacing: -0.02em;
-    margin-bottom: 5px;
+    white-space: nowrap;
+    transition: color 0.2s ease;
 }
 
-.glyph-svg {
-    height: 0.72em;
-    display: inline-block;
+.site-name:hover .site-name-text {
+    color: var(--color-navy-light);
+}
+
+.site-name-wave {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin: 4px 0 3px;
     overflow: visible;
-    transform: translateY(0.01em);
 }
 
-.glyph-svg path {
-    fill: var(--color-navy);
+.site-name-wave path {
+    fill: none;
+    stroke: var(--color-gold);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
 }
 
-/* III spacing */
-.i-glyph { margin-right: -0.02em; }
-.i-glyph.i1 { margin-left: 0.08em; }
-.i-glyph.i2 { margin-left: 0.12em; }
-.i-glyph.i3 { margin-left: 0.12em; margin-right: 0; }
-
-/* J: appears first */
-#svgJ { clip-path: inset(0 100% 100% 0); }
-.animate #svgJ {
-    animation: revealJ 0.6s var(--expand-easing) forwards;
-    animation-delay: 0s;
-}
-@keyframes revealJ {
-    0% { clip-path: inset(0 100% 100% 0); }
-    40% { clip-path: inset(0 0 83% 0); }
-    100% { clip-path: inset(0 0 0 0); }
+.site-name-subtitle {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    color: var(--color-text-light);
 }
 
-/* B: appears after J */
-#svgB { clip-path: inset(0 100% 0 0); }
-.animate #svgB {
-    animation: revealB 0.65s var(--expand-easing) forwards;
-    animation-delay: 0.5s;
+/* Intro: only on the first page of a visit or a refresh (site-common.js adds .intro) */
+.site-name.intro .site-name-text {
+    animation: siteNameIn 0.6s ease-out both;
 }
-@keyframes revealB {
-    0% { clip-path: inset(0 100% 0 0); }
-    35% { clip-path: inset(0 80% 0 0); }
-    60% { clip-path: inset(50% 0 0 0); }
-    100% { clip-path: inset(0 0 0 0); }
+.site-name.intro .site-name-wave {
+    animation: siteWaveDraw 1s 0.25s ease-in-out both;
+}
+.site-name.intro .site-name-subtitle {
+    animation: siteNameIn 0.5s 0.85s ease-out both;
 }
 
-/* W: appears after B */
-#svgW { clip-path: inset(0 50% 0 50%); }
-.animate #svgW {
-    animation: revealW 0.55s var(--expand-easing) forwards;
-    animation-delay: 1.0s;
-}
-@keyframes revealW {
-    0% { clip-path: inset(0 50% 0 50%); }
-    100% { clip-path: inset(0 0 0 0); }
+@keyframes siteNameIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: none; }
 }
 
-/* III: appears after W, staggered */
-.i-glyph { clip-path: inset(100% 0 0 0); }
-.animate .i-glyph.i1 {
-    animation: revealI 0.35s var(--expand-easing) forwards;
-    animation-delay: 1.45s;
-}
-.animate .i-glyph.i2 {
-    animation: revealI 0.35s var(--expand-easing) forwards;
-    animation-delay: 1.52s;
-}
-.animate .i-glyph.i3 {
-    animation: revealI 0.35s var(--expand-easing) forwards;
-    animation-delay: 1.59s;
-}
-@keyframes revealI {
-    0% { clip-path: inset(100% 0 0 0); }
-    100% { clip-path: inset(0 0 0 0); }
+@keyframes siteWaveDraw {
+    from { clip-path: inset(0 100% 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
 }
 
-/* Phase 2: Clip-path hybrid reveal */
-.clip-word {
-    display: inline-flex;
-    overflow: hidden;
-    max-width: 0;
-    transition: max-width 0.7s var(--expand-easing);
-}
-.phase2 .clip-word { max-width: 300px; }
-.phase2 .clip-word.cw1 { transition-delay: 0s; }
-.phase2 .clip-word.cw2 { transition-delay: 0.15s; }
-
-.clip-space {
-    display: inline-block;
-    width: 0;
-    transition: width 0.5s var(--expand-easing);
-}
-.phase2 .clip-space { width: 0.32em; }
-.phase2 .clip-space.cs1 { transition-delay: 0s; }
-.phase2 .clip-space.cs2 { transition-delay: 0.15s; }
-
-/* Default: left-to-right wipe */
-.cl {
-    display: inline-block;
-    clip-path: inset(0 100% 0 0);
-    opacity: 0;
-}
-.phase2 .cl {
-    animation: clipLR 0.45s var(--expand-easing) forwards;
-}
-@keyframes clipLR {
-    0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
-    30%  { opacity: 1; }
-    100% { clip-path: inset(0 0 0 0); opacity: 1; }
-}
-
-/* Variant: bottom-up (echoes III reveal) */
-.phase2 .cl.from-bottom {
-    animation-name: clipBU;
-    animation-duration: 0.5s;
-}
-@keyframes clipBU {
-    0%   { clip-path: inset(100% 0 0 0); opacity: 0; }
-    25%  { opacity: 1; }
-    100% { clip-path: inset(0 0 0 0); opacity: 1; }
-}
-
-/* Variant: center-out (echoes W reveal) */
-.phase2 .cl.from-center {
-    animation-name: clipCenter;
-    animation-duration: 0.5s;
-}
-@keyframes clipCenter {
-    0%   { clip-path: inset(0 50% 0 50%); opacity: 0; }
-    25%  { opacity: 1; }
-    100% { clip-path: inset(0 0 0 0); opacity: 1; }
-}
-
-/* Variant: top-down (echoes J crossbar) */
-.phase2 .cl.from-top {
-    animation-name: clipTD;
-    animation-duration: 0.5s;
-}
-@keyframes clipTD {
-    0%   { clip-path: inset(0 0 100% 0); opacity: 0; }
-    25%  { opacity: 1; }
-    100% { clip-path: inset(0 0 0 0); opacity: 1; }
-}
-
-/* Signature letter: two-stage reveal with pause */
-.phase2 .cl.signature {
-    animation-name: clipSignature;
-    animation-duration: 0.65s;
-}
-@keyframes clipSignature {
-    0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
-    20%  { clip-path: inset(0 60% 0 0); opacity: 0.7; }
-    45%  { clip-path: inset(0 60% 0 0); opacity: 0.7; }
-    100% { clip-path: inset(0 0 0 0); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+    .site-name.intro .site-name-text,
+    .site-name.intro .site-name-wave,
+    .site-name.intro .site-name-subtitle { animation: none; }
 }
 
 /* ── Neural Network Animation ── */
@@ -631,7 +543,11 @@ h1 {
         background-attachment: scroll;
     }
 
-    .name-animated {
-        font-size: 1.5rem;
+    .header-center {
+        text-align: left;
+    }
+
+    .site-name-text {
+        font-size: 1.2rem;
     }
 }
