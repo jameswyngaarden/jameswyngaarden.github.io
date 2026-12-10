@@ -32,6 +32,53 @@
         .headshot-wrapper {
             float: right;
             margin: 4px 0 18px 28px;
+            position: relative;
+        }
+
+        /* Caption for the headshot: a tooltip on hover/focus, plain text on touch screens */
+        .headshot-caption {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 240px;
+            padding: 10px 12px;
+            background: var(--color-text-light);
+            color: #fff;
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            line-height: 1.5;
+            border-radius: 6px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-4px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .headshot-wrapper:hover .headshot-caption,
+        .headshot-wrapper:focus-within .headshot-caption {
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+        }
+
+        @media (hover: none) {
+            .headshot-caption {
+                position: static;
+                width: 168px;
+                margin-top: 10px;
+                padding: 0;
+                background: none;
+                box-shadow: none;
+                color: var(--color-text-light);
+                font-size: 0.72rem;
+                text-align: center;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+            }
         }
 
         .about-headshot {
@@ -132,9 +179,10 @@
             </div>
 
             <div class="about-content">
-                <div class="headshot-wrapper">
-                    <img src="stimuli/headshot.jpg" alt="James Wyngaarden" class="about-headshot">
-                </div>
+                <figure class="headshot-wrapper" tabindex="0">
+                    <img src="stimuli/TI_selfie-2026.jpeg" alt="James Wyngaarden wearing a Temporal Interference stimulation montage" class="about-headshot">
+                    <figcaption class="headshot-caption">Experiencing Temporal Interference stimulation to the right hippocampus during the SfN Satellite Workshop on TI in DC 2026</figcaption>
+                </figure>
                 <p>I’m a postdoctoral fellow in the Department of Psychiatry at the Icahn School of Medicine at Mount Sinai, where I work with Dr. Muhammad A. Parvaz in the MAP Lab. I study how salient rewards compete with other rewards and with goal-directed control to shape choice, and what happens when that competition goes wrong, as in addiction and costly financial decisions. My current work asks why reactivity to drug cues grows during the first months of abstinence from cocaine, whether that reflects drug cues gaining value or other rewards losing it, and whether brain stimulation can shift the balance. I combine EEG, computational models of choice, and noninvasive brain stimulation, including transcranial magnetic stimulation (TMS).</p>
                 
                 <p>I completed my PhD in Psychology at Temple University with Dr. David V. Smith in the <a href="https://sites.temple.edu/neuroeconlab/" target="_blank"
