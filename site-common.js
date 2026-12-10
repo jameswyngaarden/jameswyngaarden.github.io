@@ -6,9 +6,18 @@
 (function() {
     'use strict';
 
+    // ── Site root, from this script's own URL, so pages in subfolders
+    //    (e.g. publications/) get working nav links and footer icons ──
+    var ROOT = '';
+    try {
+        var script = document.currentScript;
+        if (script && script.src) ROOT = script.src.replace(/[^\/]*$/, '');
+    } catch (e) {}
+
     // ── Detect current page for nav active state ──
     var path = window.location.pathname;
     var page = path.substring(path.lastIndexOf('/') + 1) || 'index.html';
+    if (/\/publications\/[^\/]+$/.test(path)) page = 'publications.html';   // a paper's page
 
     var NAV_ITEMS = [
         { href: 'index.html', label: 'Home' },
@@ -29,12 +38,12 @@
     var footerHTML = ''
         + '<footer class="site-footer">'
         + '    <div class="footer-links">'
-        + '        <a href="mailto:james.wyngaarden@mssm.edu" class="footer-link" aria-label="Email" title="Email"><img src="stimuli/logos/Email.png" alt="Email"></a>'
-        + '        <a href="https://www.linkedin.com/in/james-wyngaarden-iii" target="_blank" class="footer-link" aria-label="LinkedIn" title="LinkedIn"><img src="stimuli/logos/Linkedin.png" alt="LinkedIn"></a>'
-        + '        <a href="https://bsky.app/profile/jameswyngaarden.bsky.social" target="_blank" class="footer-link" aria-label="Bluesky" title="Bluesky"><img src="stimuli/logos/Bluesky.png" alt="Bluesky"></a>'
-        + '        <a href="https://github.com/jameswyngaarden" target="_blank" class="footer-link" aria-label="GitHub" title="GitHub"><img src="stimuli/logos/Github.png" alt="GitHub"></a>'
-        + '        <a href="https://scholar.google.com/citations?user=84faR-sAAAAJ&hl=en" target="_blank" class="footer-link" aria-label="Google Scholar" title="Google Scholar"><img src="stimuli/logos/Google-Scholar.png" alt="Google Scholar"></a>'
-        + '        <a href="https://orcid.org/0000-0002-0858-8721" target="_blank" class="footer-link" aria-label="ORCID" title="ORCID"><img src="stimuli/logos/Orcid.png" alt="ORCID"></a>'
+        + '        <a href="mailto:james.wyngaarden@mssm.edu" class="footer-link" aria-label="Email" title="Email"><img src="' + ROOT + 'stimuli/logos/Email.png" alt="Email"></a>'
+        + '        <a href="https://www.linkedin.com/in/james-wyngaarden-iii" target="_blank" class="footer-link" aria-label="LinkedIn" title="LinkedIn"><img src="' + ROOT + 'stimuli/logos/Linkedin.png" alt="LinkedIn"></a>'
+        + '        <a href="https://bsky.app/profile/jameswyngaarden.bsky.social" target="_blank" class="footer-link" aria-label="Bluesky" title="Bluesky"><img src="' + ROOT + 'stimuli/logos/Bluesky.png" alt="Bluesky"></a>'
+        + '        <a href="https://github.com/jameswyngaarden" target="_blank" class="footer-link" aria-label="GitHub" title="GitHub"><img src="' + ROOT + 'stimuli/logos/Github.png" alt="GitHub"></a>'
+        + '        <a href="https://scholar.google.com/citations?user=84faR-sAAAAJ&hl=en" target="_blank" class="footer-link" aria-label="Google Scholar" title="Google Scholar"><img src="' + ROOT + 'stimuli/logos/Google-Scholar.png" alt="Google Scholar"></a>'
+        + '        <a href="https://orcid.org/0000-0002-0858-8721" target="_blank" class="footer-link" aria-label="ORCID" title="ORCID"><img src="' + ROOT + 'stimuli/logos/Orcid.png" alt="ORCID"></a>'
         + '    </div>'
         + '</footer>';
 
@@ -46,7 +55,7 @@
         var item = NAV_ITEMS[i];
         var isActive = (page === item.href) || (page === '' && item.href === 'index.html');
         if (!item.children) {
-            navHTML += '<a href="' + item.href + '" class="nav-link' + (isActive ? ' active' : '') + '">' + item.label + '</a>';
+            navHTML += '<a href="' + ROOT + item.href + '" class="nav-link' + (isActive ? ' active' : '') + '">' + item.label + '</a>';
             continue;
         }
         var menuHTML = '';
@@ -54,10 +63,10 @@
             var child = item.children[j];
             var childActive = page === child.href;
             if (childActive) isActive = true;
-            menuHTML += '<a href="' + child.href + '" class="nav-menu-link' + (childActive ? ' active' : '') + '">' + child.label + '</a>';
+            menuHTML += '<a href="' + ROOT + child.href + '" class="nav-menu-link' + (childActive ? ' active' : '') + '">' + child.label + '</a>';
         }
         navHTML += '<div class="nav-dropdown">'
-            + '<a href="' + item.href + '" class="nav-link' + (isActive ? ' active' : '') + '">' + item.label + '</a>'
+            + '<a href="' + ROOT + item.href + '" class="nav-link' + (isActive ? ' active' : '') + '">' + item.label + '</a>'
             + '<button type="button" class="nav-caret" aria-expanded="false" aria-label="Show ' + item.label + ' pages">'
             + '<svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>'
             + '</button>'
@@ -90,12 +99,14 @@
         }
     }
 
-    // A short wave packet (an oscillation that swells and fades) under the name
-    function wavePath() {
+    // A short wave packet (an oscillation that swells and fades) under the name.
+    // phase shifts the carrier along the packet; gain scales its height.
+    function wavePath(phase, gain) {
+        phase = phase || 0; gain = gain || 1;
         var d = '', W = 240, mid = 5;
         for (var x = 0; x <= W; x += 2) {
             var envelope = Math.sin(Math.PI * x / W);
-            var y = mid - 3.6 * envelope * Math.sin(2 * Math.PI * x / 24);
+            var y = mid - 3.6 * gain * envelope * Math.sin(2 * Math.PI * x / 24 - phase);
             d += (x === 0 ? 'M' : ' L') + x + ' ' + y.toFixed(2);
         }
         return d;
@@ -105,7 +116,7 @@
     var headerHTML = ''
         + navHTML
         + '<div class="header-center">'
-        + '    <a href="index.html" class="site-name' + (shouldPlayIntro() ? ' intro' : '') + '">'
+        + '    <a href="' + ROOT + 'index.html" class="site-name' + (shouldPlayIntro() ? ' intro' : '') + '">'
         + '        <span class="site-name-mark">'
         + '            <span class="site-name-text">James B. Wyngaarden III</span>'
         + '            <svg class="site-name-wave" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
@@ -142,6 +153,29 @@
 
     if (sidebar) sidebar.innerHTML = sidebarHTML;
     if (siteHeader) siteHeader.innerHTML = headerHTML;
+
+    // ── Wave wiggles when the pointer reaches the name ──
+    // Two cycles travel along the packet while it swells a little, then it
+    // settles exactly back to rest. Skipped for reduced-motion users.
+    (function() {
+        var link = document.querySelector('.site-name');
+        var path = link && link.querySelector('.site-name-wave path');
+        if (!path || !window.requestAnimationFrame) return;
+        var DURATION = 1100, running = false;
+        function ease(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+        link.addEventListener('mouseenter', function() {
+            try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+            if (running) return;
+            running = true;
+            var start = null;
+            requestAnimationFrame(function frame(ts) {
+                if (start === null) start = ts;
+                var p = Math.min(1, (ts - start) / DURATION);
+                path.setAttribute('d', wavePath(4 * Math.PI * ease(p), 1 + 0.35 * Math.sin(Math.PI * p)));
+                if (p < 1) requestAnimationFrame(frame); else running = false;
+            });
+        });
+    })();
 
     // ── Nav dropdowns: hover/focus open via CSS; caret toggles for touch ──
     var dropdowns = document.querySelectorAll('.nav-dropdown');

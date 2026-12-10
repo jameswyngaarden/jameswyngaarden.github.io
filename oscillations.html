@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Understanding Oscillations - James B. Wyngaarden III</title>
 <link rel="icon" type="image/png" href="stimuli/favicon.png">
-<link rel="stylesheet" href="site-common.css?v=4">
+<link rel="stylesheet" href="site-common.css?v=5">
 <script data-goatcounter="https://jameswyngaarden.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 
@@ -14,6 +14,13 @@
     --text:#1e2d3d; --navy:#1a3a5c; --navy-light:#2a4f7a; --accent:#1a3a5c;
     --endo:#2e7d32; --drive:#b8860b; --slip:#c62828; --dim:#5a6a78; --border:#dfe3e7;
   }
+  /* Same reading column as Current Work */
+  .content-section { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .content-section p { font-size: 1.02rem; line-height: 1.85; margin-bottom: 20px; color: var(--color-text); }
+  .content-section a { color: var(--color-navy); text-decoration: none; border-bottom: 1px solid var(--color-gold-muted); transition: border-color 0.2s ease; }
+  .content-section a:hover { border-bottom-color: var(--color-navy); }
+  @media (max-width: 900px) { .content-section { padding: 30px 8px; } }
+
   .osc { margin-top: 4px; }
   .osc .rail { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 24px; }
   .osc .rail button { font-family:var(--font-display); font-size:0.8rem; cursor:pointer; background:var(--bg); color:var(--dim); border:1px solid var(--border); border-radius:5px; padding:5px 10px; display:flex; align-items:center; gap:6px; transition:all .2s ease; }
@@ -106,7 +113,7 @@
         </div>
     </div>
 
-    <script src="site-common.js?v=4"></script>
+    <script src="site-common.js?v=5"></script>
     <script>
 (function(){
 
