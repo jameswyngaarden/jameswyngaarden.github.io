@@ -353,6 +353,12 @@ h1 {
     color: inherit;
 }
 
+/* Name + wave share one box, so the wave matches the name's width even when
+   the subtitle below runs longer */
+.site-name-mark {
+    display: inline-block;
+}
+
 .site-name-text {
     display: block;
     font-family: var(--font-display);
@@ -388,10 +394,15 @@ h1 {
 .site-name-subtitle {
     display: block;
     font-family: var(--font-display);
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     font-weight: 400;
     letter-spacing: 0.01em;
     color: var(--color-text-light);
+}
+
+/* The institution wraps as one unit (on its own line on narrow screens) */
+.site-name-org {
+    white-space: nowrap;
 }
 
 /* Intro: only on the first page of a visit or a refresh (site-common.js adds .intro) */
@@ -549,5 +560,13 @@ h1 {
 
     .site-name-text {
         font-size: 1.2rem;
+    }
+
+    .site-name-sep {
+        display: none;
+    }
+
+    .site-name-org {
+        display: block;
     }
 }

@@ -106,11 +106,13 @@
         + navHTML
         + '<div class="header-center">'
         + '    <a href="index.html" class="site-name' + (shouldPlayIntro() ? ' intro' : '') + '">'
-        + '        <span class="site-name-text">James B. Wyngaarden III</span>'
-        + '        <svg class="site-name-wave" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
-        + '            <path d="' + wavePath() + '"/>'
-        + '        </svg>'
-        + '        <span class="site-name-subtitle">Postdoctoral Fellow · Mount Sinai</span>'
+        + '        <span class="site-name-mark">'
+        + '            <span class="site-name-text">James B. Wyngaarden III</span>'
+        + '            <svg class="site-name-wave" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+        + '                <path d="' + wavePath() + '"/>'
+        + '            </svg>'
+        + '        </span>'
+        + '        <span class="site-name-subtitle">Postdoctoral Fellow<span class="site-name-sep"> · </span><span class="site-name-org">Icahn School of Medicine at Mount Sinai</span></span>'
         + '    </a>'
         + '</div>';
 
