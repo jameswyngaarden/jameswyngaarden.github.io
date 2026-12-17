@@ -264,4 +264,56 @@
     })();
 
 
+    // ── Header parallax on phones and tablets ──
+    // Desktop gets the effect from `background-attachment: fixed`, which mobile
+    // browsers ignore. Here the header image is sized to cover the screen and
+    // shifted against the scroll, so the letters act as a window onto a still photo.
+    (function() {
+        var heads = document.querySelectorAll('.section-header h2');
+        if (!heads.length || !window.matchMedia) return;
+        var touchQuery = window.matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)');
+        var calmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var IMG_RATIO = 1200 / 1600; // width / height of the header photo
+        var ticking = false, on = false;
+
+        function update() {
+            ticking = false;
+            var vw = window.innerWidth, vh = window.innerHeight;
+            // "cover" the viewport, as background-attachment: fixed would
+            var bw = Math.max(vw, vh * IMG_RATIO), bh = bw / IMG_RATIO;
+            for (var i = 0; i < heads.length; i++) {
+                var r = heads[i].getBoundingClientRect();
+                if (r.bottom < 0 || r.top > vh) continue; // off screen: skip
+                heads[i].style.backgroundSize = bw + 'px ' + bh + 'px';
+                heads[i].style.backgroundPosition =
+                    ((vw - bw) / 2 - r.left) + 'px ' + ((vh - bh) / 2 - r.top) + 'px';
+            }
+        }
+        function request() {
+            if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+        }
+        function apply() {
+            var want = touchQuery.matches && !calmQuery.matches;
+            if (want === on) { if (on) request(); return; }
+            on = want;
+            for (var i = 0; i < heads.length; i++) {
+                heads[i].style.backgroundAttachment = on ? 'scroll' : '';
+                if (!on) { heads[i].style.backgroundSize = ''; heads[i].style.backgroundPosition = ''; }
+            }
+            if (on) {
+                window.addEventListener('scroll', request, { passive: true });
+                window.addEventListener('resize', request);
+                request();
+            } else {
+                window.removeEventListener('scroll', request);
+                window.removeEventListener('resize', request);
+            }
+        }
+        [touchQuery, calmQuery].forEach(function(q) {
+            if (q.addEventListener) q.addEventListener('change', apply);
+            else if (q.addListener) q.addListener(apply);
+        });
+        apply();
+    })();
+
 })();
