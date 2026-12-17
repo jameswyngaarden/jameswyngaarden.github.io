@@ -48,7 +48,7 @@
         .lightbox-content { display: flex; align-items: center; gap: 40px; max-width: 1100px; width: 100%; max-height: 90vh; position: relative; }
         .lightbox-img-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; max-height: 80vh; }
         .lightbox-img-wrap img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 0; box-shadow: none; }
-        .lightbox-info { width: 260px; flex-shrink: 0; color: var(--color-text); }
+        .lightbox-info { width: 260px; flex-shrink: 0; color: var(--color-text); max-height: 85vh; overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; }
         .lightbox-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; color: var(--color-navy); margin-bottom: 6px; }
         .lightbox-medium { font-family: var(--font-display); font-size: 0.85rem; font-style: italic; color: var(--color-text-light); margin-bottom: 16px; }
         .lightbox-desc { font-family: var(--font-serif); font-size: 0.92rem; line-height: 1.7; color: var(--color-text); }
@@ -76,12 +76,18 @@
         @media (max-width: 1000px) { .gallery-grid { column-count: 3; } }
         @media (max-width: 900px) {
             .gallery-grid { column-count: 2; padding: 20px 8px 40px; }
-            .lightbox-overlay { padding: 20px; }
-            .lightbox-content { flex-direction: column; gap: 20px; }
-            .lightbox-info { width: 100%; text-align: center; }
-            .lightbox-prev { left: 10px; }
-            .lightbox-next { right: 10px; }
-            .lightbox-nav { width: 36px; height: 36px; font-size: 1rem; }
+            /* The popup scrolls as one page; arrows, counter and close stay pinned */
+            .lightbox-overlay { padding: 60px 20px 84px; align-items: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+            .lightbox-content { flex-direction: column; gap: 20px; max-height: none; margin: auto 0; }
+            .lightbox-img-wrap { max-height: 62vh; width: 100%; }
+            .lightbox-img-wrap img { max-height: 62vh; }
+            .lightbox-info { width: 100%; text-align: center; max-height: none; overflow: visible; padding-right: 0; }
+            .lightbox-desc { text-align: left; }
+            .lightbox-nav { position: fixed; top: auto; bottom: 16px; transform: none; width: 40px; height: 40px; font-size: 1rem; background: #fff; }
+            .lightbox-prev { left: 20px; }
+            .lightbox-next { right: 20px; }
+            .lightbox-close { top: 10px; right: 10px; background: rgba(255, 255, 255, 0.9); border-radius: 50%; }
+            .lightbox-counter { bottom: 26px; background: rgba(255, 255, 255, 0.9); padding: 3px 10px; border-radius: 10px; }
         }
         @media (max-width: 550px) { .gallery-grid { column-count: 1; } }
     </style>
@@ -217,6 +223,7 @@
             lbMedium.textContent = data.medium;
             lbDesc.innerHTML = data.desc;
             lbCounter.textContent = (current + 1) + ' / ' + items.length;
+            overlay.scrollTop = 0;
             overlay.classList.add('active');
             document.body.style.overflow = 'hidden';
             requestAnimationFrame(function() {
@@ -245,6 +252,17 @@
         document.getElementById('lb-next').addEventListener('click', next);
         document.getElementById('lb-prev').addEventListener('click', prev);
         overlay.addEventListener('click', function(e) { if (e.target === overlay) hide(); });
+        // Swipe left/right on touch screens to change artwork (vertical swipes scroll)
+        var touchX = null, touchY = null;
+        overlay.addEventListener('touchstart', function(e) {
+            touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+        }, { passive: true });
+        overlay.addEventListener('touchend', function(e) {
+            if (touchX === null) return;
+            var dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+            touchX = touchY = null;
+            if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) { dx < 0 ? next() : prev(); }
+        });
         document.addEventListener('keydown', function(e) {
             if (!overlay.classList.contains('active')) return;
             if (e.key === 'Escape') hide();
