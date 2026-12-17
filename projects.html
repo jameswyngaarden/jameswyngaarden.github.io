@@ -139,12 +139,15 @@
 
     <script>
     // Rotating art preview: always opens on the Schuylkill River Trail painting,
-    // then chooses a random different work every three seconds.
+    // then shows every work once in a shuffled order before any repeats
+    // (sampling without replacement), changing every five seconds.
     (function() {
         const thumb = document.getElementById('artProjectThumb');
         if (!thumb) return;
         const slides = thumb.querySelectorAll('.art-slide');
+        const opening = 'art/IMG_srt-pastel.png';
         const images = [
+            opening,
             'art/IMG_self-portrait_2017.png',
             'art/IMG_religious.png',
             'art/IMG_stoneybrook-unfinished.png',
@@ -163,14 +166,27 @@
 
         let active = 0;
         let timer = null;
-        let lastIndex = -1;
+        let lastIndex = images.indexOf(opening);
+        // The opening painting has already been seen, so the first round skips it
+        let deck = shuffled(images.map((_, i) => i).filter(i => i !== lastIndex));
+
+        function shuffled(list) {
+            const a = list.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
 
         function chooseNext() {
-            let next;
-            do { next = Math.floor(Math.random() * images.length); }
-            while (images.length > 1 && next === lastIndex);
-            lastIndex = next;
-            return next;
+            if (!deck.length) {
+                // New round: reshuffle everything, but never repeat the work just shown
+                deck = shuffled(images.map((_, i) => i));
+                if (deck.length > 1 && deck[0] === lastIndex) deck.push(deck.shift());
+            }
+            lastIndex = deck.shift();
+            return lastIndex;
         }
 
         function advance() {
@@ -190,7 +206,7 @@
         }
 
         function start() {
-            if (!timer) timer = window.setInterval(advance, 3000);
+            if (!timer) timer = window.setInterval(advance, 5000);
         }
         function stop() {
             if (timer) { window.clearInterval(timer); timer = null; }
