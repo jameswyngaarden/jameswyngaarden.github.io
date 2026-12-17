@@ -127,8 +127,8 @@
 
                 <a class="project-card" href="art.html">
                     <div class="project-thumb art-thumb" id="artProjectThumb" aria-label="Rotating selection of artwork">
-                        <img class="art-slide art-slide-active" src="art/IMG_srt-pastel.png" alt="Schuylkill River Trail, oil pastel">
-                        <img class="art-slide" src="art/IMG_srt-pastel.png" alt="" aria-hidden="true">
+                        <img class="art-slide art-slide-active" src="art/thumbs/IMG_srt-pastel.jpg" alt="Schuylkill River Trail, oil pastel">
+                        <img class="art-slide" src="art/thumbs/IMG_srt-pastel.jpg" alt="" aria-hidden="true">
                     </div>
                     <div class="project-title">Art</div>
                     <p class="project-desc">Drawings and paintings, mostly oil and pastel, with a bias toward favorites from the last few years.</p>
@@ -145,20 +145,20 @@
         const thumb = document.getElementById('artProjectThumb');
         if (!thumb) return;
         const slides = thumb.querySelectorAll('.art-slide');
-        const opening = 'art/IMG_srt-pastel.png';
+        const opening = 'art/thumbs/IMG_srt-pastel.jpg';
         const images = [
             opening,
-            'art/IMG_self-portrait_2017.png',
-            'art/IMG_religious.png',
-            'art/IMG_stoneybrook-unfinished.png',
-            'art/IMG_monet.png',
-            'art/IMG_bust.png',
-            'art/IMG_gandhi.png',
-            'art/IMG_louvre.png',
-            'art/IMG_boathouse.png',
-            'art/study-of-petit-cheval.png',
-            'art/IMG_park.png',
-            'art/IMG_torso.png'
+            'art/thumbs/IMG_self-portrait_2017.jpg',
+            'art/thumbs/IMG_religious.jpg',
+            'art/thumbs/IMG_stoneybrook-unfinished.jpg',
+            'art/thumbs/IMG_monet.jpg',
+            'art/thumbs/IMG_bust.jpg',
+            'art/thumbs/IMG_gandhi.jpg',
+            'art/thumbs/IMG_louvre.jpg',
+            'art/thumbs/IMG_boathouse.jpg',
+            'art/thumbs/study-of-petit-cheval.jpg',
+            'art/thumbs/IMG_park.jpg',
+            'art/thumbs/IMG_torso.jpg'
         ];
         const reducedMotion = window.matchMedia &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -179,13 +179,24 @@
             return a;
         }
 
+        // Works shown most recently, so a new round can keep them away from its start
+        const history = [lastIndex];
+        const gap = Math.floor(images.length / 3);
+
         function chooseNext() {
             if (!deck.length) {
-                // New round: reshuffle everything, but never repeat the work just shown
-                deck = shuffled(images.map((_, i) => i));
-                if (deck.length > 1 && deck[0] === lastIndex) deck.push(deck.shift());
+                // New round: reshuffle everything, then slot the last few works shown
+                // into random places at least `gap` steps in, so nothing reappears soon
+                const recent = history.slice(-gap);
+                deck = shuffled(images.map((_, i) => i).filter(i => !recent.includes(i)));
+                shuffled(recent).forEach(i => {
+                    const pos = gap + Math.floor(Math.random() * (deck.length - gap + 1));
+                    deck.splice(pos, 0, i);
+                });
             }
             lastIndex = deck.shift();
+            history.push(lastIndex);
+            if (history.length > images.length) history.shift();
             return lastIndex;
         }
 
